@@ -1,7 +1,9 @@
-import { readdir, readFile, writeFile } from 'node:fs/promises'
+import { utils } from '@start9labs/start-sdk'
+import { writeFile } from 'node:fs/promises'
 import { alertStateJson } from './fileModels/alertState.json'
 import { storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
+import { primaryUrl } from './primaryUrl'
 import { sdk } from './sdk'
 import {
   AlertState,
@@ -45,37 +47,13 @@ const prometheusConfig = (upses: Ups[]) =>
     '',
   ].join('\n')
 
-/**
- * Put the package's name on Grafana's login page. Grafana offers no setting for
- * it outside its Enterprise edition, so this edits the two strings in the
- * page's script inside the running container. The image itself is untouched.
- * When an update moves the strings, the page just keeps Grafana's own title.
- */
-async function brandLoginPage(rootfs: string) {
-  const title = 'static LoginTitle="Welcome to Grafana"'
-  const subtitle = 'static GetLoginSubTitle=()=>null'
-  const dir = `${rootfs}/usr/share/grafana/public/build`
-  for (const file of await readdir(dir)) {
-    if (!file.endsWith('.js')) continue
-    const script = await readFile(`${dir}/${file}`, 'utf8')
-    if (!script.includes(title) || !script.includes(subtitle)) continue
-    await writeFile(
-      `${dir}/${file}`,
-      script
-        .replace(title, 'static LoginTitle="UPS Watch"')
-        .replace(subtitle, 'static GetLoginSubTitle=()=>"Welcome to Grafana"'),
-    )
-    return
-  }
-  console.warn("Login page title not found; leaving Grafana's own.")
-}
-
 export const main = sdk.setupMain(async ({ effects }) => {
   const config = await storeJson
     .read((s) => ({ upses: s.upses, retentionDays: s.retentionDays }))
     .const(effects)
   if (!config) throw new Error('store.json is missing')
   const ups = config.upses[0]
+  const rootUrl = await primaryUrl.bestUsable(effects).const()
 
   const grafanaSub = sdk.SubContainer.of(
     effects,
@@ -96,9 +74,6 @@ export const main = sdk.setupMain(async ({ effects }) => {
         mountpoint: '/etc/grafana/dashboards',
       }),
     'grafana',
-  )
-  await brandLoginPage(await grafanaSub.rootfs).catch((e) =>
-    console.warn('Could not title the login page', e),
   )
 
   const prometheusSub = sdk.SubContainer.of(
@@ -204,6 +179,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
           GF_NEWS_NEWS_FEED_ENABLED: 'false',
           GF_PLUGINS_PREINSTALL_DISABLED: 'true',
           GF_USERS_ALLOW_SIGN_UP: 'false',
+          // Grafana seeds a missing admin account with this; never shown, so a lost database locks the login.
+          GF_SECURITY_ADMIN_PASSWORD: utils.getDefaultString({
+            charset: 'a-z,A-Z,0-9',
+            len: 32,
+          }),
+          ...(rootUrl && { GF_SERVER_ROOT_URL: rootUrl }),
           // Shown in the empty username box on the login page.
           GF_USERS_LOGIN_HINT: 'admin',
           // Grafana warns at every start while this deprecated header is on.
@@ -229,7 +210,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     })
     .addHealthCheck('ups', {
       ready: {
-        display: 'UPS',
+        display: i18n('UPS'),
         trigger: sdk.trigger.statusTrigger(pollIntervalMs, {
           failure: 2 * pollIntervalMs,
         }),

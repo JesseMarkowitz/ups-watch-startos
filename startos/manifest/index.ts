@@ -5,7 +5,7 @@ export const manifest = setupManifest({
   id: 'ups-watch',
   title: 'UPS Watch',
   license: 'AGPL-3.0',
-  packageRepo: 'https://github.com/JesseMarkowitz/ups-watch-startos',
+  packageRepo: 'https://github.com/Start9-Community/ups-watch-startos',
   upstreamRepo: 'https://github.com/grafana/grafana',
   marketingUrl: 'https://networkupstools.org/',
   donationUrl: null,

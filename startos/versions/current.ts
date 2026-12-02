@@ -4,15 +4,15 @@ export const current = VersionInfo.of({
   version: '13.3.2:0',
   releaseNotes: {
     en_US:
-      'Updates Grafana to 13.3.2, which fixes two security issues. The setup task, the setup steps and the "UPS unreachable" message now also cover servers without System > UPS Monitor: there, choose Another NUT server in Configure UPS.',
+      'Initial release of UPS Watch: history charts in Grafana and StartOS notifications for the UPS your server monitors, with optional ntfy or webhook delivery.',
     es_ES:
-      'Actualiza Grafana a 13.3.2, que corrige dos problemas de seguridad. La tarea de configuración, los pasos de configuración y el mensaje «SAI inaccesible» ahora también contemplan servidores sin Sistema > Monitor de SAI: en ellos, elige Otro servidor NUT en Configurar SAI.',
+      'Primera versión de UPS Watch: gráficos del historial en Grafana y notificaciones de StartOS para el SAI que supervisa tu servidor, con envío opcional a ntfy o a un webhook.',
     de_DE:
-      'Aktualisiert Grafana auf 13.3.2, das zwei Sicherheitslücken schließt. Die Einrichtungsaufgabe, die Einrichtungsschritte und die Meldung „USV nicht erreichbar“ berücksichtigen jetzt auch Server ohne System > USV-Überwachung: Wählen Sie dort unter USV konfigurieren „Anderer NUT-Server“.',
+      'Erste Version von UPS Watch: Verlaufsdiagramme in Grafana und StartOS-Benachrichtigungen für die USV, die Ihr Server überwacht, optional auch per ntfy oder Webhook.',
     pl_PL:
-      'Aktualizuje Grafanę do 13.3.2, która usuwa dwa problemy z bezpieczeństwem. Zadanie konfiguracji, kroki konfiguracji i komunikat „UPS nieosiągalny” obejmują teraz także serwery bez Ustawienia > Monitor UPS: na nich wybierz „Inny serwer NUT” w Konfiguruj UPS.',
+      'Pierwsze wydanie UPS Watch: wykresy historii w Grafanie i powiadomienia StartOS dla UPS-a monitorowanego przez serwer, z opcjonalnym wysyłaniem do ntfy lub na webhook.',
     fr_FR:
-      "Met à jour Grafana vers 13.3.2, qui corrige deux problèmes de sécurité. La tâche de configuration, les étapes de configuration et le message « Onduleur injoignable » couvrent désormais aussi les serveurs sans Système > Surveillance de l’onduleur : choisissez-y « Autre serveur NUT » dans Configurer l'onduleur.",
+      "Première version d'UPS Watch : graphiques d'historique dans Grafana et notifications StartOS pour l'onduleur surveillé par votre serveur, avec envoi facultatif vers ntfy ou un webhook.",
   },
   migrations: {
     up: async ({ effects }) => {},

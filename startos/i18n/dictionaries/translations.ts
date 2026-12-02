@@ -78,6 +78,10 @@ export default {
     73: 'Lee el SAI conectado a este servidor, o un SAI servido por un servidor NUT en otra máquina.',
     74: 'Este servidor',
     75: 'Otro servidor NUT',
+    76: 'SAI',
+    77: 'Establecer URL principal',
+    78: 'Elige la dirección que Grafana usa en los enlaces que crea, como los enlaces cortos a los gráficos del SAI. UPS Watch se reinicia para aplicar el cambio.',
+    79: 'URL',
   },
   de_DE: {
     0: 'Verlaufsdatenbank',
@@ -156,6 +160,10 @@ export default {
     73: 'Die an diesen Server angeschlossene USV lesen oder eine USV, die ein NUT-Server auf einem anderen Rechner bereitstellt.',
     74: 'Dieser Server',
     75: 'Anderer NUT-Server',
+    76: 'USV',
+    77: 'Primäre URL festlegen',
+    78: 'Wählen Sie die Adresse, die Grafana in den von ihm erstellten Links verwendet, etwa in Kurzlinks zu den USV-Diagrammen. UPS Watch startet neu, um die Änderung zu übernehmen.',
+    79: 'URL',
   },
   pl_PL: {
     0: 'Baza danych historii',
@@ -234,6 +242,10 @@ export default {
     73: 'Odczytuj UPS podłączony do tego serwera albo UPS udostępniany przez serwer NUT na innej maszynie.',
     74: 'Ten serwer',
     75: 'Inny serwer NUT',
+    76: 'UPS',
+    77: 'Ustaw główny adres URL',
+    78: 'Wybierz adres, którego Grafana używa w tworzonych linkach, na przykład w krótkich linkach do wykresów UPS-a. UPS Watch uruchamia się ponownie, aby zastosować zmianę.',
+    79: 'URL',
   },
   fr_FR: {
     0: "Base de données de l'historique",
@@ -312,5 +324,9 @@ export default {
     73: "Lire l'onduleur connecté à ce serveur, ou un onduleur servi par un serveur NUT sur une autre machine.",
     74: 'Ce serveur',
     75: 'Autre serveur NUT',
+    76: 'Onduleur',
+    77: "Définir l'URL principale",
+    78: "Choisissez l'adresse que Grafana utilise dans les liens qu'il crée, comme les liens courts vers les graphiques de l'onduleur. UPS Watch redémarre pour appliquer la modification.",
+    79: 'URL',
   },
 } satisfies Record<string, LangDict>

@@ -88,6 +88,12 @@ const dict = {
   'Read the UPS connected to this server, or a UPS served by a NUT server on another machine.': 73,
   'This server': 74,
   'Another NUT server': 75,
+  // main.ts (health check)
+  UPS: 76,
+  // primaryUrl.ts
+  'Set Primary URL': 77,
+  'Choose the address Grafana uses in the links it creates, such as short links to the UPS charts. UPS Watch restarts to apply the change.': 78,
+  URL: 79,
 } as const
 
 /**

@@ -1,3 +1,4 @@
+import { primaryUrl } from '../primaryUrl'
 import { sdk } from '../sdk'
 import { configureAlerts } from './configureAlerts'
 import { configureUps } from './configureUps'
@@ -10,4 +11,5 @@ export const actions = sdk.Actions.of()
   .addAction(configureUps)
   .addAction(configureAlerts)
   .addAction(setRetention)
+  .addAction(primaryUrl.action)
   .addAction(sendTestAlert)

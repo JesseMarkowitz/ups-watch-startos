@@ -22,6 +22,7 @@ const shape = z.looseObject({
   upses: z.array(ups).min(1).catch(defaultUpses),
   chargeThreshold: z.number().catch(30),
   retentionDays: z.number().catch(90),
+  primaryUrl: z.string().nullable().catch(null),
   alertTarget: alertTarget.catch(() => alertTarget.parse({})),
 })
 

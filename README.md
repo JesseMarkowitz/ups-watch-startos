@@ -11,7 +11,7 @@
 
 UPS Watch adds history charts and alerts to the UPS Monitor built into StartOS. It is not one upstream application but three, wired together: [nut_exporter](https://github.com/DRuggeri/nut_exporter) reads the UPS from the server's NUT service, [Prometheus](https://github.com/prometheus/prometheus) stores the readings, and [Grafana](https://github.com/grafana/grafana) draws them. The alerts are sent by the package's own code, not by Grafana.
 
-**The web interface is Grafana.** Opening the service's interface leads to Grafana's login page, titled "UPS Watch", and after sign-in to a page of UPS charts. This document calls that page "the UPS charts"; Grafana's own word for it is a dashboard, which is not the StartOS service dashboard.
+**The web interface is Grafana.** Opening the service's interface leads to Grafana's login page, and after sign-in to a page of UPS charts. This document calls that page "the UPS charts"; Grafana's own word for it is a dashboard, which is not the StartOS service dashboard.
 
 The icon is the [Network UPS Tools](https://github.com/networkupstools/nut) project logo (`docs/images/nut-logo.svg`). The package license is Grafana's AGPL-3.0, the most restrictive of the three; Prometheus and nut_exporter are Apache-2.0.
 
@@ -48,8 +48,6 @@ The three share one network namespace, so they reach each other on `127.0.0.1`. 
 
 Start order is nut_exporter, then Prometheus, then Grafana. Two oneshots run first on every start and set volume ownership: `grafana-chown` (uid 472) and `prometheus-chown` (`nobody`).
 
-On every start the package edits two strings in Grafana's login page script inside the running subcontainer, so the page is titled "UPS Watch" above "Welcome to Grafana". Grafana has no setting for this outside its Enterprise edition. If an update moves the strings, the edit is skipped, a warning is logged, and the page keeps Grafana's own title.
-
 Prometheus is started with `--storage.tsdb.retention.time` taken from the retention setting and scrapes the exporter every 10 seconds.
 
 ## Volume and Data Layout
@@ -77,6 +75,7 @@ The package owns two JSON files on the `startos` volume and generates one config
 | `chargeThreshold`  | `30`                                                                        | Configure Alerts      | read on the next poll; no restart |
 | `alertTarget`      | `none`                                                                      | Configure Alerts      | read on the next poll; no restart |
 | `adminPasswordSet` | `false`                                                                     | Set Admin Password    | clears the critical task          |
+| `primaryUrl`       | `null` (Grafana uses the interface's preferred address)                     | Set Primary URL       | restarts the daemons              |
 
 `upses` is a list, but only its first entry is read. At install its name is set to the server's `.local` name followed by `-UPS` (`myserver-UPS`), or to `UPS` if that name cannot be read. `alertTarget` can hold an ntfy access token in clear text. The Grafana admin password is never stored.
 
@@ -84,7 +83,7 @@ The package owns two JSON files on the `startos` volume and generates one config
 
 **`/etc/prometheus/prometheus.yml`** is written into the Prometheus subcontainer on every start from `upses`. A hand edit is lost at the next start.
 
-Grafana is configured only through environment variables, applied on every start: telemetry, update checks, the news feed, plugin preinstall and sign-up are off; Grafana's home page is the shipped UPS charts; the empty username box on the login page shows `admin`; the deprecated `X-XSS-Protection` header is off.
+Grafana is configured only through environment variables, applied on every start: telemetry, update checks, the news feed, plugin preinstall and sign-up are off; Grafana's home page is the shipped UPS charts; the empty username box on the login page shows `admin`; the deprecated `X-XSS-Protection` header is off; `root_url` is the primary URL (see Set Primary URL). `GF_SECURITY_ADMIN_PASSWORD` is a fresh random value on every start that is never shown or stored: Grafana uses it only when its database has no admin account, so a lost or deleted database locks the login until Set Admin Password runs, rather than opening it with Grafana's default `admin`/`admin`.
 
 ## Dependencies
 
@@ -109,7 +108,7 @@ Service containers cannot resolve `.local` names, so a remote NUT server is addr
 
 ## Installation and First-Run Flow
 
-The service cannot start until the Grafana login exists, and Grafana never runs with its default `admin`/`admin` login.
+The service cannot start until the Grafana login exists, and Grafana never runs with its default `admin`/`admin` login: an admin account Grafana creates itself gets an unknown random password.
 
 1. Install seeds `store.json` and raises two tasks (see Tasks).
 2. The user runs Set Admin Password. This creates Grafana's database and its `admin` account with a generated password.
@@ -119,7 +118,7 @@ Grafana's own setup wizard and sign-up are not used.
 
 ## Actions
 
-Five actions, all available whether the service is running or stopped. None is hidden.
+Six actions, all available whether the service is running or stopped. None is hidden.
 
 **Set Admin Password** (`set-admin-password`)
 
@@ -149,6 +148,14 @@ Five actions, all available whether the service is running or stopped. None is h
 - When: to keep more or less history.
 - Changes: `retentionDays`.
 - Cost: restarts the daemons. Shortening it makes Prometheus delete older readings, which cannot be undone.
+
+**Set Primary URL** (`set-primary-url`)
+
+- When: when short links or other links Grafana generates should name a particular address, such as a public domain.
+- Inputs: one of the `ui` interface's addresses.
+- Changes: `primaryUrl`, passed to Grafana as `GF_SERVER_ROOT_URL`. Unset, or when the chosen hostname is no longer one of the interface's addresses, Grafana gets the preferred address instead: a public domain, else the `.local` address. The same address is what **Open UI** opens.
+- Cost: restarts all three daemons.
+- Repeat: safe.
 
 **Send Test Alert** (`send-test-alert`)
 
@@ -206,6 +213,8 @@ A restore brings back the history, the settings, the alert state and the Grafana
 
 ## Limitations and Differences
 
+What the package does not do, or does differently from a hand-built Grafana and Prometheus setup.
+
 1. One UPS per install.
 2. The NUT server's port is fixed per install, not per UPS.
 3. Readings are taken without a NUT login. A NUT server that demands a login for reads is not supported.
@@ -244,6 +253,8 @@ startos_managed_env_vars:
   - GF_USERS_ALLOW_SIGN_UP
   - GF_USERS_LOGIN_HINT
   - GF_SECURITY_X_XSS_PROTECTION
+  - GF_SECURITY_ADMIN_PASSWORD
+  - GF_SERVER_ROOT_URL
   - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH
   - GF_LOG_LEVEL
   - GF_LOG_FILTERS
@@ -255,6 +266,7 @@ actions:
   - configure-ups
   - configure-alerts
   - set-retention
+  - set-primary-url
   - send-test-alert
 tasks:
   - { action: set-admin-password, severity: critical }

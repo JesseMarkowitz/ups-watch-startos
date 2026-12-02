@@ -16,8 +16,6 @@ bare clone with no workspace, the full guide is at <https://docs.start9.com/pack
   process-wide setting (`NUT_EXPORTER_SERVERPORT`) with no per-scrape override.
 - User-facing text never calls Grafana or its UPS page "the dashboard": on StartOS that word
   means the service dashboard. Say "Grafana" or "the UPS charts".
-- `brandLoginPage` in `main.ts` matches two exact strings in Grafana's minified login script.
-  After a Grafana bump, open the login page and confirm it still says "UPS Watch".
 - The "Time on battery" panel multiplies samples by `scrapeIntervalSeconds`.
   Change one and you must change the other in `assets/grafana/dashboards/ups.json`.
 - To exercise alerts without a real outage, point Configure UPS at a simulated NUT server

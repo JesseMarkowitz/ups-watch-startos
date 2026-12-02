@@ -1,12 +1,10 @@
 # UPS Watch
 
-UPS Watch shows its charts in **Grafana**. Opening the service's **Grafana** interface takes you to a Grafana login page titled "UPS Watch".
-
-UPS Watch only reads the UPS. Safe shutdown stays with StartOS's own **UPS Monitor**, under **System**. If this server has no UPS Monitor, UPS Watch can still read a UPS that another machine shares over the network, such as another StartOS server.
+UPS Watch only reads the UPS. Safe shutdown stays with StartOS's own **UPS Monitor**, under **System**.
 
 ## Documentation
 
-- [Grafana dashboards](https://grafana.com/docs/grafana/latest/dashboards/) — how to use, zoom, and customize the charts.
+- [Grafana dashboards](https://grafana.com/docs/grafana/latest/dashboards/) ([source](https://github.com/grafana/grafana/tree/main/docs/sources/visualizations/dashboards)) — how to use, zoom, and customize the charts.
 - [nut_exporter README](https://github.com/DRuggeri/nut_exporter/blob/master/README.md) — the component that reads the UPS, and the readings it can provide.
 - [NUT variable names](https://github.com/networkupstools/nut/blob/master/docs/nut-names.txt) — what each UPS reading and status code means.
 - [ntfy publishing](https://github.com/binwiederhier/ntfy/blob/main/docs/publish.md) — how ntfy topics, priorities and access tokens work.
@@ -53,6 +51,7 @@ If you publish Grafana through a tunnel to keep your home IP address private, se
 - **Configure UPS** — chooses which UPS to read and what to call it. **This server** needs nothing more. To watch a UPS connected to another machine, choose **Another NUT server** and enter that machine's IP address and the UPS's name there; a wrong name stops the charts and alerts. On another StartOS server, turn on **Other clients can monitor** there first. Changing the display name later splits the charts into an old and a new line.
 - **Configure Alerts** — sets the low battery alert level and adds an ntfy topic or webhook.
 - **Set History Retention** — how long readings are kept. Shortening it deletes older history for good.
+- **Set Primary URL** — the address Grafana puts in the links it creates, such as short links to the UPS charts. Until you choose one, Grafana uses this server's preferred address.
 - **Send Test Alert** — sends a test alert the same way a real one is sent. Run it after changing where alerts go.
 
 ### Testing with a real outage
